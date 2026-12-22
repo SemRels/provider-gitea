@@ -8,9 +8,23 @@
 
 Publishes the semrel release to a Gitea instance.
 
-This plugin is distributed as the standalone Go binary `semrel-plugin-provider-gitea`. Semrel executes the binary as a subprocess, provides plugin configuration through `SEMREL_PLUGIN_*` environment variables, provides release context through `SEMREL_*` environment variables, reads standard output, and treats exit code `0` as success and any non-zero exit code as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your `$PATH`.
+This plugin is distributed as the standalone Go binary
+`semrel-plugin-provider-gitea`. Semrel executes the binary as a subprocess,
+provides plugin configuration through `SEMREL_PLUGIN_*` environment variables,
+provides release context through `SEMREL_*` environment variables, reads
+standard output, and treats exit code `0` as success and any non-zero exit code
+as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your
+`$PATH`.
 
 ## Installation
+
+```sh
+semrel plugin install @semrel/provider-gitea
+```
+
+This installs the binary from the registry and records its checksums in
+`.semrel.lock`. See the [plugin documentation] for configuration, prerequisites,
+and dry-run behavior.
 
 ### Binary
 
@@ -20,13 +34,15 @@ go install github.com/SemRels/provider-gitea/cmd/plugin@latest
 
 ### Docker
 
-Pre-built, multi-platform images (linux/amd64, linux/arm64) are published to the GitHub Container Registry on every release:
+Pre-built, multi-platform images (linux/amd64, linux/arm64) are published to the
+GitHub Container Registry on every release:
 
 ```bash
 docker pull ghcr.io/semrels/provider-gitea:latest
 ```
 
-Images are signed with [cosign](https://github.com/sigstore/cosign) and include a full SBOM attestation. Verify the signature:
+Images are signed with [cosign](https://github.com/sigstore/cosign) and include
+a full SBOM attestation. Verify the signature:
 
 ```bash
 cosign verify ghcr.io/semrels/provider-gitea:latest \
@@ -53,7 +69,10 @@ plugins:
 
 ## Options
 
-Every option can be set as an entry under `args` in `.semrel.yaml`. semrel passes each entry to the plugin as the environment variable shown in the table, so you can also set that variable directly (for example in your CI environment) instead of using `args`.
+Every option can be set as an entry under `args` in `.semrel.yaml`. semrel
+passes each entry to the plugin as the environment variable shown in the table,
+so you can also set that variable directly (for example in your CI environment)
+instead of using `args`.
 
 | Argument | Environment variable | Required | Description | Default |
 | --- | --- | --- | --- | --- |
@@ -77,8 +96,14 @@ Every option can be set as an entry under `args` in `.semrel.yaml`. semrel passe
 
 ## Example behavior
 
-The plugin creates a Gitea release for the current tag, uses the generated changelog as its release body, and attaches files matched by `SEMREL_PLUGIN_ASSETS`. A missing match or failed upload returns an error. By default it posts an idempotent release link comment to associated merged pull requests. Set `SEMREL_PLUGIN_COMMENT_ON_PRS` to `false` to disable comments.
+The plugin creates a Gitea release for the current tag, uses the generated
+changelog as its release body, and attaches files matched by
+`SEMREL_PLUGIN_ASSETS`. A missing match or failed upload returns an error. By
+default it posts an idempotent release link comment to associated merged pull
+requests. Set `SEMREL_PLUGIN_COMMENT_ON_PRS` to `false` to disable comments.
 
 ## License
 
 Apache-2.0
+
+[plugin documentation]: https://www.semrel.io/plugins/providers/provider-gitea/
