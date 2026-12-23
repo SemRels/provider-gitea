@@ -9,14 +9,21 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
 	plugin "github.com/SemRels/provider-gitea/internal/plugin"
+	"github.com/SemRels/semrel-api/sdk"
 )
 
-const pluginSchemaVersion = 1
+const (
+	pluginName          = "provider-gitea"
+	pluginSchemaVersion = 1
+	runTimeout          = 30 * time.Second
+)
+
+// version is set at build time via -ldflags "-X main.version=...".
+var version = "dev"
 
 type releaseCreator interface {
 	CreateRelease(context.Context, plugin.Config) (*plugin.Release, error)
@@ -33,7 +40,6 @@ var newCreator = func(client *http.Client) releaseCreator {
 }
 
 func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writer) int {
-	_, _ = fmt.Fprintf(stderr, "plugin_schema_version=%d\n", pluginSchemaVersion)
 	return runWithCreator(ctx, getenv, stdout, stderr, newCreator)
 }
 
@@ -91,7 +97,11 @@ func runWithCreator(ctx context.Context, getenv func(string) string, stdout, std
 }
 
 func main() {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	os.Exit(run(ctx, os.Getenv, os.Stdout, os.Stderr))
+	sdk.Serve(sdk.Plugin{
+		Name:           pluginName,
+		Version:        version,
+		SchemaVersion:  pluginSchemaVersion,
+		SupportsDryRun: true,
+		Provider:       newProviderServer(),
+	})
 }

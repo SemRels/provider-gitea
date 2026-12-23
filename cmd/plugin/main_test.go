@@ -122,7 +122,6 @@ func TestRunDryRunWithoutToken(t *testing.T) {
 	_ = fake
 
 	require.Equal(t, 0, code)
-	require.Contains(t, stderr.String(), "plugin_schema_version=1\n")
 	require.Contains(t, stderr.String(), "[dry-run] provider-gitea: would need GITEA_TOKEN")
 	require.Contains(t, stderr.String(), "[dry-run] provider-gitea: would create release v1.2.3 for owner/repo")
 	require.Contains(t, stdout.String(), "[dry-run] would create Gitea release v1.2.3 for owner/repo")
